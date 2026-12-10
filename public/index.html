@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Electronics Portfolio | My Projects</title>
+    <meta name="description" content="A premium portfolio of my custom electronics projects, showcasing hardware and software integrations.">
+    <link rel="icon" type="image/png" href="favicon.png">
+    <link rel="stylesheet" href="css/style.css">
+    
+</head>
+<body>
+    <!-- Cyberpunk System Boot Loader Splash -->
+    <div id="boot-loader" class="boot-loader-container">
+        <div class="boot-loader-content">
+            <div class="cyber-spinner"></div>
+            <div class="boot-terminal">
+                <div class="boot-title">ELECTRONOVA CORE v2.6.0</div>
+                <div class="boot-line">INITIALIZING SYSTEM HARDWARE...</div>
+                <div class="boot-line" id="boot-progress-text">DECRYPTING MODULES: [..........] 0%</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Immediate Boot Loader Simulation Script
+        (function() {
+            document.addEventListener('DOMContentLoaded', () => {
+                const bootProgress = document.getElementById('boot-progress-text');
+                const bootContainer = document.getElementById('boot-loader');
+                if (!bootProgress || !bootContainer) return;
+
+                const bootLines = [
+                    'ESTABLISHING CONNECTION NODES...',
+                    'SECURING DOCK PROTOCOLS [OK]',
+                    'LOADING INTERFACE GRAPHICS...',
+                    'DECRYPTING FIRMWARE SHIELDS [OK]',
+                    'ELECTRONOVA ONLINE.'
+                ];
+                
+                let percent = 0;
+                let lineIdx = 0;
+                
+                const timer = setInterval(() => {
+                    // Random increment to simulate loading jitter
+                    percent += Math.floor(Math.random() * 15) + 6;
+                    if (percent >= 100) {
+                        percent = 100;
+                        clearInterval(timer);
+                        
+                        setTimeout(() => {
+                            bootContainer.classList.add('fade-out');
+                            setTimeout(() => {
+                                bootContainer.style.display = 'none';
+                            }, 600);
+                        }, 300);
+                    }
+                    
+                    // Add boot console message lines at specific milestones
+                    if (percent > 20 && lineIdx === 0) {
+                        addBootConsoleLine(bootLines[0]);
+                        lineIdx++;
+                    } else if (percent > 45 && lineIdx === 1) {
+                        addBootConsoleLine(bootLines[1]);
+                        lineIdx++;
+                    } else if (percent > 65 && lineIdx === 2) {
+                        addBootConsoleLine(bootLines[2]);
+                        lineIdx++;
+                    } else if (percent > 85 && lineIdx === 3) {
+                        addBootConsoleLine(bootLines[3]);
+                        lineIdx++;
+                    } else if (percent === 100 && lineIdx === 4) {
+                        addBootConsoleLine(bootLines[4]);
+                        lineIdx++;
+                    }
+                    
+                    // Calculate visual progress bar state
+                    const totalBars = 10;
+                    const filledBars = Math.floor(percent / (100 / totalBars));
+                    const barString = '='.repeat(filledBars) + '.'.repeat(totalBars - filledBars);
+                    bootProgress.textContent = `DECRYPTING MODULES: [${barString}] ${percent}%`;
+                }, 90);
+                
+                function addBootConsoleLine(text) {
+                    const terminal = document.querySelector('.boot-terminal');
+                    if (!terminal) return;
+                    const newLine = document.createElement('div');
+                    newLine.className = 'boot-line';
+                    newLine.style.color = '#ff007f';
+                    newLine.style.textShadow = '0 0 5px rgba(255, 0, 127, 0.3)';
+                    newLine.textContent = `> ${text}`;
+                    terminal.insertBefore(newLine, bootProgress);
+                }
+            });
+        })();
+    </script>
+
+    <div class="bg-glow"></div>
+    <div class="bg-glow-2"></div>
+
+    <header>
+        <h1 onclick="window.location.reload()">ElectroNova</h1>
+        <div class="header-search-container">
+            <input type="text" id="search-input" class="search-input" placeholder="Search projects...">
+            <button id="search-btn" class="search-btn">Search</button>
+        </div>
+        <nav>
+            <a href="#projects">Projects</a>
+            <a href="#contact">Contact</a>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h2>Building the Future,<br>One Circuit at a Time</h2>
+            <p>Explore my latest electronic projects, hardware designs, and embedded software creations.</p>
+        </section>
+
+        <div class="loader-container" id="loader-container">
+            <span class="loader"></span>
+        </div>
+
+        <section id="projects" class="gallery">
+            <!-- Projects will be dynamically injected here by app.js -->
+        </section>
+
+        <!-- Cyberpunk Contact Section -->
+        <section id="contact" class="contact-section">
+            <div class="contact-header">
+                <h2>Establish Connection</h2>
+                <p>Initialize transmission protocols to send a message or find my nodes across the net.</p>
+            </div>
+            
+            <div class="contact-grid">
+                <!-- Left Column: High-Tech Node Cards -->
+                <div class="contact-nodes">
+                    <h3 class="cyber-heading">Active Nodes</h3>
+                    
+                    <div class="node-card">
+                        <div class="node-icon">📧</div>
+                        <div class="node-details">
+                            <span class="node-label">COMMS / EMAIL</span>
+                            <a href="mailto:nithin9526@gmail.com" class="node-value">nithin9526@gmail.com</a>
+                        </div>
+                    </div>
+                    
+                    <div class="node-card">
+                        <div class="node-icon">🐙</div>
+                        <div class="node-details">
+                            <span class="node-label">GATEWAY / GITHUB</span>
+                            <a href="https://github.com/NITHIN9526" target="_blank" class="node-value">github.com/NITHIN9526</a>
+                        </div>
+                    </div>
+                    
+                    <div class="node-card">
+                        <div class="node-icon">💼</div>
+                        <div class="node-details">
+                            <span class="node-label">MATRIX / LINKEDIN</span>
+                            <a href="https://linkedin.com" target="_blank" class="node-value">linkedin.com/in/nithin</a>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Column: Interactive Terminal Console Form -->
+                <div class="contact-console">
+                    <h3 class="cyber-heading">Transmission Console</h3>
+                    
+                    <form id="contact-form" class="console-form">
+                        <div class="form-group">
+                            <label for="contact-name">IDENT_NAME &gt;</label>
+                            <input type="text" id="contact-name" class="form-control console-input" required placeholder="e.g. guest_user">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contact-email">ROUTE_ADDR &gt;</label>
+                            <input type="email" id="contact-email" class="form-control console-input" required placeholder="e.g. user@net.net">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="contact-message">DATA_PAYLOAD &gt;</label>
+                            <textarea id="contact-message" class="form-control console-input console-textarea" required placeholder="Enter transmission load..."></textarea>
+                        </div>
+                        
+                        <button type="submit" id="comms-submit-btn" class="btn console-btn">INITIALIZE TRANSMISSION</button>
+                        
+                        <div id="console-response" class="console-status">
+                            <span class="status-marker green">●</span> <span class="status-text">SYSTEM: Comms online. Awaiting data...</span>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Developed and Maintained by <span>Nithin</span> &copy; 2026</p>
+    </footer>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
