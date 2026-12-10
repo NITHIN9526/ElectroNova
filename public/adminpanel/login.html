@@ -2,43 +2,46 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Admin Login | Electronics Portfolio</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#070a0f">
+    <script>document.documentElement.classList.add("js")</script>
+    <title>Admin Login | ElectroNova</title>
     <link rel="icon" type="image/png" href="../favicon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="stylesheet" href="../css/style.css">
-    
 </head>
 <body>
     <div class="bg-glow"></div>
     <div class="bg-glow-2"></div>
 
     <header>
-        <h1><a href="../index.html" style="color:inherit; text-decoration:none;">ElectroNova Admin</a></h1>
+        <a class="brand" href="../index.html"><span class="brand-mark"></span>ElectroNova <small>Admin</small></a>
         <nav>
-            <a href="../index.html">View Site</a>
+            <a href="../index.html">View site</a>
         </nav>
     </header>
 
     <main class="container">
-        <section class="admin-container" style="max-width: 400px;">
+        <section class="admin-container narrow">
             <div class="admin-header">
-                <h2>Admin Login</h2>
-                <p style="color: var(--text-secondary); margin-top: 0.5rem;">Please sign in to manage projects.</p>
+                <h2>Admin login</h2>
+                <p>Sign in to manage your projects.</p>
             </div>
 
-            <form id="login-form">
+            <form id="login-form" class="admin-card">
                 <div class="form-group">
                     <label for="email">Email</label>
-                    <input type="email" id="email" class="form-control" required placeholder="admin@example.com">
+                    <input type="email" id="email" class="form-control" required placeholder="admin@example.com" autocomplete="username">
                 </div>
 
                 <div class="form-group">
                     <label for="password">Password</label>
-                    <input type="password" id="password" class="form-control" required placeholder="••••••••">
+                    <input type="password" id="password" class="form-control" required placeholder="••••••••" autocomplete="current-password">
                 </div>
 
-                <button type="submit" id="login-btn" class="btn">Login</button>
-                
+                <button type="submit" id="login-btn" class="btn btn-block">Sign in</button>
+
                 <div class="loader-container" id="login-loader">
                     <span class="loader"></span>
                 </div>
@@ -52,6 +55,7 @@
 
     <div id="toast" class="toast">Message here</div>
 
+    <script src="../js/ui.js"></script>
     <script src="js/login.js"></script>
 </body>
 </html>

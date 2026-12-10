@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }
 
         if (error) {
-            projectListContainer.innerHTML = '<p style="color:var(--text-secondary); grid-column: 1/-1;">Error loading projects.</p>';
+            projectListContainer.innerHTML = '<p class="empty-state">Error loading projects.</p>';
             return;
         }
 
@@ -145,7 +145,7 @@ document.addEventListener('DOMContentLoaded', () => {
     // Render projects list in grid
     const renderAdminProjects = (projects) => {
         if (projects.length === 0) {
-            projectListContainer.innerHTML = '<p style="color:var(--text-secondary); grid-column: 1/-1; text-align:center; padding: 2rem 0;">No projects found.</p>';
+            projectListContainer.innerHTML = '<p class="empty-state">No projects found.</p>';
             return;
         }
 
@@ -182,11 +182,11 @@ document.addEventListener('DOMContentLoaded', () => {
                 ${mediaGalleryHTML}
                 <div class="project-info">
                     <h3 class="project-title">${escapeHTML(project.title)}</h3>
-                    <p class="project-desc">${escapeHTML(project.description).substring(0, 100)}...</p>
-                    <span class="project-date">${formattedDate}</span>
-                    <div style="display: flex; gap: 0.5rem; margin-top: 1rem;">
-                        <button class="btn-small btn-edit" data-id="${project.id}" style="margin:0; flex:1;">Edit</button>
-                        <button class="btn-small btn-delete" data-id="${project.id}" style="margin:0; flex:1; background:#ff3366; color:#fff;">Delete</button>
+                    <p class="project-desc">${escapeHTML((project.description || '').length > 110 ? project.description.substring(0, 110).trimEnd() + '…' : (project.description || ''))}</p>
+                    <div class="project-meta"><span class="project-date">${formattedDate}</span></div>
+                    <div class="card-actions">
+                        <button class="btn-small btn-edit" data-id="${project.id}">Edit</button>
+                        <button class="btn-small btn-delete" data-id="${project.id}">Delete</button>
                     </div>
                 </div>
             `;

@@ -9,7 +9,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     
     if (!projectId) {
         loaderContainer.style.display = 'none';
-        document.querySelector('.container').innerHTML = '<h2 style="text-align:center; margin-top: 4rem;">Project not found.</h2><p style="text-align:center;"><a href="index.html" style="color:var(--accent-color);">Return Home</a></p>';
+        document.querySelector('.container').innerHTML = '<p class="empty-state" style="margin-top:4rem;">Project not found. <a href="index.html" style="color:var(--accent);">Return home</a></p>';
         return;
     }
 
@@ -25,6 +25,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         // Render Data
         document.getElementById('project-title').textContent = project.title;
+        document.title = project.title + ' | ElectroNova';
         document.getElementById('project-description').textContent = project.description;
         
         const dateObj = new Date(project.created_at || Date.now());
@@ -83,7 +84,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     } catch (err) {
         console.error(err);
         loaderContainer.style.display = 'none';
-        document.querySelector('.container').innerHTML = '<h2 style="text-align:center; margin-top: 4rem;">Project not found or an error occurred.</h2><p style="text-align:center;"><a href="index.html" style="color:var(--accent-color);">Return Home</a></p>';
+        document.querySelector('.container').innerHTML = '<p class="empty-state" style="margin-top:4rem;">Project not found or an error occurred. <a href="index.html" style="color:var(--accent);">Return home</a></p>';
     }
 });
 

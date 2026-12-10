@@ -4,10 +4,8 @@
   "private": true,
   "type": "module",
   "description": "ElectroNova portfolio - static site + Vercel serverless API + Neon Postgres",
-  "engines": { "node": ">=20" },
-  "scripts": {
-    "dev": "vercel dev",
-    "migrate:supabase": "node scripts/migrate-from-supabase.js"
+  "engines": {
+    "node": ">=20"
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.0.0",

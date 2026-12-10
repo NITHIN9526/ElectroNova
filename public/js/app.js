@@ -18,14 +18,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         if (!projects) {
             console.error('Error fetching projects:', res.status);
-            gallery.innerHTML = '<p style="color:var(--text-secondary); grid-column: 1/-1; text-align:center;">Failed to load projects. Please try again later.</p>';
+            gallery.innerHTML = '<p class="empty-state">Failed to load projects. Please try again later.</p>';
             return;
         }
 
         allProjects = projects;
 
         if (projects.length === 0) {
-            gallery.innerHTML = '<p style="color:var(--text-secondary); grid-column: 1/-1; text-align:center;">No projects found. Add some from the admin panel!</p>';
+            gallery.innerHTML = '<p class="empty-state">No projects found. Add some from the admin panel!</p>';
         } else {
             renderProjects(allProjects, gallery);
             setupSearch();
@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             });
 
             if (filtered.length === 0) {
-                gallery.innerHTML = '<p style="color:var(--text-secondary); grid-column: 1/-1; text-align:center;">No matching projects found.</p>';
+                gallery.innerHTML = '<p class="empty-state">No matching projects found.</p>';
             } else {
                 renderProjects(filtered, gallery);
             }
@@ -94,16 +94,19 @@ function renderProjects(projects, container) {
         const dateObj = new Date(project.created_at || Date.now());
         const formattedDate = dateObj.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
 
+        const desc = project.description || '';
+        const shortDesc = desc.length > 110 ? desc.substring(0, 110).trimEnd() + '…' : desc;
+
         card.innerHTML = `
             ${mediaGalleryHTML}
             <div class="project-info">
-                <a href="project.html?id=${project.id}" style="text-decoration:none; color:inherit;">
+                <a class="project-title-link" href="project.html?id=${project.id}">
                     <h3 class="project-title">${escapeHTML(project.title)}</h3>
                 </a>
-                <p class="project-desc">${escapeHTML(project.description).substring(0, 100)}...</p>
-                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:1rem;">
+                <p class="project-desc">${escapeHTML(shortDesc)}</p>
+                <div class="project-meta">
                     <span class="project-date">${formattedDate}</span>
-                    <a href="project.html?id=${project.id}" style="color:var(--accent-color); text-decoration:none; font-weight:600; font-size:0.9rem;">View Details &rarr;</a>
+                    <a class="project-link" href="project.html?id=${project.id}">View details <span aria-hidden="true">&rarr;</span></a>
                 </div>
             </div>
         `;
@@ -175,7 +178,7 @@ document.addEventListener('DOMContentLoaded', () => {
             consoleResponse.className = 'console-status progress';
             consoleResponse.innerHTML = `
                 <span class="status-marker purple">●</span>
-                <span class="status-text">TRANSMIT_PROGRESS: Establishing secure handshake...</span>
+                <span class="status-text">Sending your message...</span>
             `;
 
             // Secure proxy endpoint (server keeps the bot token in env vars)
@@ -186,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 setTimeout(() => {
                     consoleResponse.innerHTML = `
                         <span class="status-marker purple">●</span>
-                        <span class="status-text">TRANSMIT_PROGRESS: Packaging & routing telemetry payloads...</span>
+                        <span class="status-text">Almost there...</span>
                     `;
                 }, 800);
 
@@ -212,7 +215,7 @@ document.addEventListener('DOMContentLoaded', () => {
                         consoleResponse.className = 'console-status success';
                         consoleResponse.innerHTML = `
                             <span class="status-marker green">●</span>
-                            <span class="status-text">TRANSMISSION SUCCESSFUL: Package routed to Nithin's pager. Thank you, ${escapeHTML(name)}! Sent at ${new Date(timestamp).toLocaleString()}</span>
+                            <span class="status-text">Message sent. Thank you, ${escapeHTML(name)}! I'll get back to you soon.</span>
                         `;
                         contactForm.reset();
                         submitBtn.disabled = false;
@@ -222,40 +225,18 @@ document.addEventListener('DOMContentLoaded', () => {
                     throw new Error(result.error || result.description || 'API Error');
                 }
             } catch (err) {
-                console.error('Telegram Transmission Failed:', err);
+                console.error('Contact form failed:', err);
                 setTimeout(() => {
                     consoleResponse.className = 'console-status error';
                     consoleResponse.innerHTML = `
-                        <span class="status-marker purple">●</span>
-                        <span class="status-text">TRANSMISSION FAILED: Network error. Falling back to local terminal...</span>
+                        <span class="status-marker">●</span>
+                        <span class="status-text">Couldn't send your message. Please try again, or email me directly.</span>
                     `;
-                    // Run visual fallback on failure so user is not blocked
-                    setTimeout(() => {
-                        runSimulationFallback(name, email, message);
-                    }, 1500);
+                    // Keep what the visitor typed so nothing is lost
+                    submitBtn.disabled = false;
                 }, 800);
             }
         });
-    }
-
-    // Elegant simulated terminal bootloader fallback for local/demo runs
-    function runSimulationFallback(name, email, message) {
-        setTimeout(() => {
-            consoleResponse.innerHTML = `
-                <span class="status-marker purple">●</span>
-                <span class="status-text">TRANSMIT_PROGRESS: Direct link offline. Simulating local packet route...</span>
-            `;
-        }, 1000);
-
-        setTimeout(() => {
-            consoleResponse.className = 'console-status success';
-            consoleResponse.innerHTML = `
-                <span class="status-marker green">●</span>
-                <span class="status-text">TRANSMISSION SIMULATED: Data packet logged locally. Thank you, ${escapeHTML(name)}!</span>
-            `;
-            contactForm.reset();
-            submitBtn.disabled = false;
-        }, 2800);
     }
 });
 
