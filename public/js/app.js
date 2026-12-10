@@ -111,6 +111,13 @@ function renderProjects(projects, container) {
             </div>
         `;
 
+        // Whole card opens the project page (links, buttons and video controls keep their own behaviour)
+        card.classList.add('is-link');
+        card.addEventListener('click', (e) => {
+            if (e.target.closest('a, button, video')) return;
+            window.location.href = `project.html?id=${project.id}`;
+        });
+
         container.appendChild(card);
     });
 }

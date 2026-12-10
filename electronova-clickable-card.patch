@@ -1,0 +1,30 @@
+diff --git a/public/css/style.css b/public/css/style.css
+index 91f1954..0724023 100644
+--- a/public/css/style.css
++++ b/public/css/style.css
+@@ -184,6 +184,7 @@ nav a.danger:hover { background: rgba(255, 92, 122, 0.12); }
+   content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+   background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 0%), rgba(76, 201, 240, 0.12), transparent 60%);
+ }
++.project-card.is-link { cursor: pointer; }
+ .project-card:hover { transform: translateY(-6px); border-color: rgba(76, 201, 240, 0.4); box-shadow: var(--shadow), 0 0 0 1px rgba(76, 201, 240, 0.08); }
+ .project-card:hover::before { opacity: 1; }
+ 
+diff --git a/public/js/app.js b/public/js/app.js
+index 7f980cf..c08e85a 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -111,6 +111,13 @@ function renderProjects(projects, container) {
+             </div>
+         `;
+ 
++        // Whole card opens the project page (links, buttons and video controls keep their own behaviour)
++        card.classList.add('is-link');
++        card.addEventListener('click', (e) => {
++            if (e.target.closest('a, button, video')) return;
++            window.location.href = `project.html?id=${project.id}`;
++        });
++
+         container.appendChild(card);
+     });
+ }
