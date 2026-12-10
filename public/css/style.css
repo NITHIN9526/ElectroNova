@@ -333,6 +333,26 @@ footer span { color: var(--text); font-weight: 600; }
 .js .reveal.in { opacity: 1; transform: none; }
 .js .project-card.reveal.in:hover { transform: translateY(-6px); transition-delay: 0ms; }
 
+/* ---------- Animated cursor ---------- */
+.cursor-dot, .cursor-ring, .cursor-ripple { position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
+.cursor-on .cursor-dot, .cursor-on .cursor-ring { opacity: 1; }
+.cursor-dot::before, .cursor-ring::before { content: ''; position: absolute; border-radius: 50%; transition: transform 0.3s var(--ease), background 0.3s, border-color 0.3s, opacity 0.3s; }
+.cursor-dot::before { width: 8px; height: 8px; left: -4px; top: -4px; background: var(--accent); }
+.cursor-ring::before { width: 38px; height: 38px; left: -19px; top: -19px; border: 1.5px solid rgba(76, 201, 240, 0.7); }
+.cursor-ring.is-hover::before { transform: scale(1.6); background: rgba(76, 201, 240, 0.12); border-color: var(--accent); }
+.cursor-dot.is-hover::before { transform: scale(0.4); }
+.cursor-ring.is-down::before { transform: scale(0.72); background: rgba(76, 201, 240, 0.2); }
+.cursor-ring.is-hover.is-down::before { transform: scale(1.2); }
+.cursor-ripple { opacity: 1; }
+.cursor-ripple::before { content: ''; position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--accent); animation: ripple 0.65s var(--ease) forwards; }
+@keyframes ripple { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
+
+/* hide the system cursor only while the custom one is active; keep it over text fields */
+.has-cursor, .has-cursor * { cursor: none !important; }
+.has-cursor input, .has-cursor textarea { cursor: text !important; }
+.has-cursor select { cursor: pointer !important; }
+.cursor-text .cursor-dot, .cursor-text .cursor-ring { opacity: 0 !important; }
+
 /* ---------- Keyframes ---------- */
 @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }

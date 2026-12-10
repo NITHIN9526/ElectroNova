@@ -1,0 +1,90 @@
+diff --git a/public/css/style.css b/public/css/style.css
+index 0724023..0dd8a39 100644
+--- a/public/css/style.css
++++ b/public/css/style.css
+@@ -333,6 +333,26 @@ footer span { color: var(--text); font-weight: 600; }
+ .js .reveal.in { opacity: 1; transform: none; }
+ .js .project-card.reveal.in:hover { transform: translateY(-6px); transition-delay: 0ms; }
+ 
++/* ---------- Animated cursor ---------- */
++.cursor-dot, .cursor-ring, .cursor-ripple { position: fixed; top: 0; left: 0; z-index: 9999; pointer-events: none; opacity: 0; transition: opacity 0.25s; }
++.cursor-on .cursor-dot, .cursor-on .cursor-ring { opacity: 1; }
++.cursor-dot::before, .cursor-ring::before { content: ''; position: absolute; border-radius: 50%; transition: transform 0.3s var(--ease), background 0.3s, border-color 0.3s, opacity 0.3s; }
++.cursor-dot::before { width: 8px; height: 8px; left: -4px; top: -4px; background: var(--accent); }
++.cursor-ring::before { width: 38px; height: 38px; left: -19px; top: -19px; border: 1.5px solid rgba(76, 201, 240, 0.7); }
++.cursor-ring.is-hover::before { transform: scale(1.6); background: rgba(76, 201, 240, 0.12); border-color: var(--accent); }
++.cursor-dot.is-hover::before { transform: scale(0.4); }
++.cursor-ring.is-down::before { transform: scale(0.72); background: rgba(76, 201, 240, 0.2); }
++.cursor-ring.is-hover.is-down::before { transform: scale(1.2); }
++.cursor-ripple { opacity: 1; }
++.cursor-ripple::before { content: ''; position: absolute; left: -19px; top: -19px; width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--accent); animation: ripple 0.65s var(--ease) forwards; }
++@keyframes ripple { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(2.6); opacity: 0; } }
++
++/* hide the system cursor only while the custom one is active; keep it over text fields */
++.has-cursor, .has-cursor * { cursor: none !important; }
++.has-cursor input, .has-cursor textarea { cursor: text !important; }
++.has-cursor select { cursor: pointer !important; }
++.cursor-text .cursor-dot, .cursor-text .cursor-ring { opacity: 0 !important; }
++
+ /* ---------- Keyframes ---------- */
+ @keyframes page-in { from { opacity: 0; } to { opacity: 1; } }
+ @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+diff --git a/public/js/ui.js b/public/js/ui.js
+index 7f52488..4699d59 100644
+--- a/public/js/ui.js
++++ b/public/js/ui.js
+@@ -65,4 +65,54 @@
+         card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+         card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+     }, { passive: true });
++    /* Animated cursor (mouse devices only; skipped on touch and for reduced motion) */
++    if (!reduce && window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches) {
++        var dot = document.createElement('div');
++        var ring = document.createElement('div');
++        dot.className = 'cursor-dot';
++        ring.className = 'cursor-ring';
++        document.body.appendChild(ring);
++        document.body.appendChild(dot);
++        document.documentElement.classList.add('has-cursor');
++
++        var mx = -100, my = -100, rx = -100, ry = -100, visible = false;
++        var HOVER = 'a, button, label, [role="button"], .project-card.is-link, .media-thumbnail-wrapper, .btn, .btn-small, .search-btn, .lightbox-close';
++        var TEXT = 'input, textarea, select';
++
++        document.addEventListener('pointermove', function (e) {
++            mx = e.clientX; my = e.clientY;
++            dot.style.transform = 'translate3d(' + mx + 'px,' + my + 'px,0)';
++            if (!visible) { visible = true; rx = mx; ry = my; document.documentElement.classList.add('cursor-on'); }
++        }, { passive: true });
++
++        document.addEventListener('pointerover', function (e) {
++            var t = e.target;
++            if (!t.closest) return;
++            document.documentElement.classList.toggle('cursor-text', !!t.closest(TEXT));
++            ring.classList.toggle('is-hover', !!t.closest(HOVER));
++            dot.classList.toggle('is-hover', !!t.closest(HOVER));
++        });
++        document.addEventListener('pointerdown', function () { ring.classList.add('is-down'); });
++        document.addEventListener('pointerup', function () { ring.classList.remove('is-down'); });
++        document.addEventListener('mouseleave', function () { visible = false; document.documentElement.classList.remove('cursor-on'); });
++        document.addEventListener('mouseenter', function () { document.documentElement.classList.add('cursor-on'); visible = true; });
++
++        // click ripple
++        document.addEventListener('click', function (e) {
++            var r = document.createElement('span');
++            r.className = 'cursor-ripple';
++            r.style.left = e.clientX + 'px';
++            r.style.top = e.clientY + 'px';
++            document.body.appendChild(r);
++            setTimeout(function () { r.remove(); }, 650);
++        });
++
++        // the ring trails the pointer with easing
++        (function loop() {
++            rx += (mx - rx) * 0.16;
++            ry += (my - ry) * 0.16;
++            ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0)';
++            requestAnimationFrame(loop);
++        })();
++    }
+ })();
