@@ -1,0 +1,235 @@
+diff --git a/.env.example b/.env.example
+index 2421c9e..b7d09f1 100644
+--- a/.env.example
++++ b/.env.example
+@@ -10,10 +10,6 @@ SESSION_SECRET=
+ # Vercel Blob (added automatically when you create a Blob store in the Vercel dashboard)
+ BLOB_READ_WRITE_TOKEN=
+ 
+-# Contact form -> Telegram
+-TELEGRAM_BOT_TOKEN=
+-TELEGRAM_CHAT_ID=
+-
+ # Only for scripts/migrate-from-supabase.js (one-time)
+ SUPABASE_URL=
+ SUPABASE_ANON_KEY=
+diff --git a/README.md b/README.md
+index 6395b60..1882827 100644
+--- a/README.md
++++ b/README.md
+@@ -8,7 +8,6 @@ api/
+   projects/        GET/POST  /api/projects      GET/PUT/DELETE /api/projects/:id
+   auth/            login, logout, me  (signed httpOnly cookie)
+   upload.js        token endpoint for direct browser -> Vercel Blob uploads
+-  sendMessage.js   contact form -> Telegram
+ lib/               db (Neon), auth, validation
+ db/schema.sql      run once in Neon SQL Editor
+ scripts/           one-time Supabase -> Neon data copy
+@@ -19,7 +18,7 @@ scripts/           one-time Supabase -> Neon data copy
+ 2. **GitHub**: push this folder to the repo.
+ 3. **Vercel**: *Add New -> Project*, import the repo (Framework: Other, no build command).
+ 4. **Vercel -> Storage -> Create -> Blob** (public). Connect it to the project; `BLOB_READ_WRITE_TOKEN` is added automatically.
+-5. **Vercel -> Settings -> Environment Variables**: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (see `.env.example`).
++5. **Vercel -> Settings -> Environment Variables**: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET` (see `.env.example`).
+ 6. Redeploy. Admin panel: `/adminpanel/`.
+ 
+ ## Local dev
+diff --git a/api/sendMessage.js b/api/sendMessage.js
+deleted file mode 100644
+index f122234..0000000
+--- a/api/sendMessage.js
++++ /dev/null
+@@ -1,40 +0,0 @@
+-// Contact form -> Telegram. The bot token stays in Vercel env vars.
+-export default async function handler(req, res) {
+-  if (req.method !== 'POST') {
+-    res.setHeader('Allow', 'POST');
+-    return res.status(405).json({ ok: false, error: 'Method not allowed' });
+-  }
+-
+-  const { name, email, message, timestamp } = req.body || {};
+-  const BOT = process.env.TELEGRAM_BOT_TOKEN;
+-  const CHAT_ID = process.env.TELEGRAM_CHAT_ID;
+-
+-  if (!BOT || !CHAT_ID) {
+-    return res.status(500).json({ ok: false, error: 'Missing TELEGRAM_BOT_TOKEN or TELEGRAM_CHAT_ID in environment' });
+-  }
+-
+-  const clip = (v, n) => String(v ?? '').slice(0, n);
+-  const text = `🔌 *New Comms Telemetry Received!*\n\n` +
+-               `⏱️ *Timestamp:* \`${clip(timestamp, 40) || new Date().toISOString()}\`\n\n` +
+-               `👤 *Sender Name:* \`${clip(name, 100) || 'anonymous'}\`\n` +
+-               `✉️ *Routing Addr:* \`${clip(email, 200) || 'n/a'}\`\n\n` +
+-               `📝 *Payload Message:*\n"${clip(message, 2000)}"`;
+-
+-  try {
+-    const resp = await fetch(`https://api.telegram.org/bot${BOT}/sendMessage`, {
+-      method: 'POST',
+-      headers: { 'Content-Type': 'application/json' },
+-      body: JSON.stringify({ chat_id: CHAT_ID, text, parse_mode: 'Markdown' }),
+-      signal: AbortSignal.timeout(10000),
+-    });
+-    const data = await resp.json().catch(() => ({}));
+-    if (!resp.ok || !data.ok) {
+-      console.error('Telegram error:', data);
+-      return res.status(502).json({ ok: false, error: data.description || 'Telegram request failed' });
+-    }
+-    return res.status(200).json({ ok: true });
+-  } catch (err) {
+-    console.error('Telegram proxy error:', err.message);
+-    return res.status(500).json({ ok: false, error: 'Request failed' });
+-  }
+-}
+diff --git a/public/css/style.css b/public/css/style.css
+index 0dd8a39..61c9c52 100644
+--- a/public/css/style.css
++++ b/public/css/style.css
+@@ -214,7 +214,7 @@ nav a.danger:hover { background: rgba(255, 92, 122, 0.12); }
+ .contact-header { text-align: center; max-width: 560px; margin: 0 auto 2.8rem; }
+ .contact-header h2 { font-size: clamp(1.8rem, 4.5vw, 2.6rem); letter-spacing: -0.03em; font-weight: 800; margin-bottom: 0.7rem; }
+ .contact-header p { color: var(--muted); }
+-.contact-grid { display: grid; grid-template-columns: 1fr 1.4fr; gap: 1.5rem; align-items: start; }
++.contact-grid { display: grid; grid-template-columns: minmax(0, 560px); justify-content: center; gap: 1.5rem; align-items: start; }
+ .contact-nodes, .contact-console { background: linear-gradient(180deg, var(--surface-2), var(--surface)); border: 1px solid var(--border); border-radius: var(--radius); padding: clamp(1.25rem, 3vw, 2rem); }
+ .cyber-heading { font-size: 0.78rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); font-weight: 500; margin-bottom: 1.2rem; }
+ 
+diff --git a/public/index.html b/public/index.html
+index ee49855..9d50a41 100644
+--- a/public/index.html
++++ b/public/index.html
+@@ -62,7 +62,7 @@
+         <section id="contact" class="contact-section">
+             <div class="contact-header" data-reveal>
+                 <h2>Get in touch</h2>
+-                <p>Have a question or a project in mind? Send a message or find me on the platforms below.</p>
++                <p>Have a question or a project in mind? Find me on the platforms below.</p>
+             </div>
+ 
+             <div class="contact-grid">
+@@ -93,33 +93,6 @@
+                         </div>
+                     </div>
+                 </div>
+-
+-                <div class="contact-console" data-reveal>
+-                    <h3 class="cyber-heading">Send a message</h3>
+-
+-                    <form id="contact-form" class="console-form">
+-                        <div class="form-group">
+-                            <label for="contact-name">Name</label>
+-                            <input type="text" id="contact-name" class="form-control" required placeholder="Your name" autocomplete="name">
+-                        </div>
+-
+-                        <div class="form-group">
+-                            <label for="contact-email">Email</label>
+-                            <input type="email" id="contact-email" class="form-control" required placeholder="you@example.com" autocomplete="email">
+-                        </div>
+-
+-                        <div class="form-group">
+-                            <label for="contact-message">Message</label>
+-                            <textarea id="contact-message" class="form-control" required placeholder="How can I help?"></textarea>
+-                        </div>
+-
+-                        <button type="submit" id="comms-submit-btn" class="btn btn-block">Send message</button>
+-
+-                        <div id="console-response" class="console-status">
+-                            <span class="status-marker green">●</span> <span class="status-text">Your message goes straight to my inbox.</span>
+-                        </div>
+-                    </form>
+-                </div>
+             </div>
+         </section>
+     </main>
+diff --git a/public/js/app.js b/public/js/app.js
+index c08e85a..a672bd9 100644
+--- a/public/js/app.js
++++ b/public/js/app.js
+@@ -163,88 +163,3 @@ function getDemoProjects() {
+         }
+     ];
+ }
+-
+-// Contact Form - Telegram Bot / Terminal Console Integration
+-document.addEventListener('DOMContentLoaded', () => {
+-    const contactForm = document.getElementById('contact-form');
+-    const consoleResponse = document.getElementById('console-response');
+-    const submitBtn = document.getElementById('comms-submit-btn');
+-
+-    if (contactForm && consoleResponse) {
+-        contactForm.addEventListener('submit', async (e) => {
+-            e.preventDefault();
+-            
+-            const name = document.getElementById('contact-name').value.trim();
+-            const email = document.getElementById('contact-email').value.trim();
+-            const message = document.getElementById('contact-message').value.trim();
+-
+-            // Prevent double submission
+-            submitBtn.disabled = true;
+-            
+-            // Set initial connection progress state
+-            consoleResponse.className = 'console-status progress';
+-            consoleResponse.innerHTML = `
+-                <span class="status-marker purple">●</span>
+-                <span class="status-text">Sending your message...</span>
+-            `;
+-
+-            // Secure proxy endpoint (server keeps the bot token in env vars)
+-            const proxyUrl = '/api/sendMessage';
+-
+-            try {
+-                // Update console status to sending packet
+-                setTimeout(() => {
+-                    consoleResponse.innerHTML = `
+-                        <span class="status-marker purple">●</span>
+-                        <span class="status-text">Almost there...</span>
+-                    `;
+-                }, 800);
+-
+-                // Format Markdown message text for Telegram bot
+-                const timestamp = new Date().toISOString();
+-                const textMessage = `🔌 *New Comms Telemetry Received!*\n\n` +
+-                                    `⏱️ *Timestamp:* \`${timestamp}\`\n\n` +
+-                                    `👤 *Sender Name:* \`${name}\`\n` +
+-                                    `✉️ *Routing Addr:* \`${email}\`\n\n` +
+-                                    `📝 *Payload Message:*\n"${message}"`;
+-
+-                // Send to server-side proxy which holds the token
+-                const response = await fetch(proxyUrl, {
+-                    method: 'POST',
+-                    headers: { 'Content-Type': 'application/json' },
+-                    body: JSON.stringify({ name, email, message, timestamp })
+-                });
+-
+-                const result = await response.json();
+-
+-                if (response.ok && result.ok) {
+-                    setTimeout(() => {
+-                        consoleResponse.className = 'console-status success';
+-                        consoleResponse.innerHTML = `
+-                            <span class="status-marker green">●</span>
+-                            <span class="status-text">Message sent. Thank you, ${escapeHTML(name)}! I'll get back to you soon.</span>
+-                        `;
+-                        contactForm.reset();
+-                        submitBtn.disabled = false;
+-                    }, 1800);
+-                } else {
+-                    // If server returned an error, throw to trigger fallback
+-                    throw new Error(result.error || result.description || 'API Error');
+-                }
+-            } catch (err) {
+-                console.error('Contact form failed:', err);
+-                setTimeout(() => {
+-                    consoleResponse.className = 'console-status error';
+-                    consoleResponse.innerHTML = `
+-                        <span class="status-marker">●</span>
+-                        <span class="status-text">Couldn't send your message. Please try again, or email me directly.</span>
+-                    `;
+-                    // Keep what the visitor typed so nothing is lost
+-                    submitBtn.disabled = false;
+-                }, 800);
+-            }
+-        });
+-    }
+-});
+-
+-

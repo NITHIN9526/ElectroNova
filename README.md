@@ -8,7 +8,6 @@ api/
   projects/        GET/POST  /api/projects      GET/PUT/DELETE /api/projects/:id
   auth/            login, logout, me  (signed httpOnly cookie)
   upload.js        token endpoint for direct browser -> Vercel Blob uploads
-  sendMessage.js   contact form -> Telegram
 lib/               db (Neon), auth, validation
 db/schema.sql      run once in Neon SQL Editor
 scripts/           one-time Supabase -> Neon data copy
@@ -19,7 +18,7 @@ scripts/           one-time Supabase -> Neon data copy
 2. **GitHub**: push this folder to the repo.
 3. **Vercel**: *Add New -> Project*, import the repo (Framework: Other, no build command).
 4. **Vercel -> Storage -> Create -> Blob** (public). Connect it to the project; `BLOB_READ_WRITE_TOKEN` is added automatically.
-5. **Vercel -> Settings -> Environment Variables**: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET`, `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` (see `.env.example`).
+5. **Vercel -> Settings -> Environment Variables**: `DATABASE_URL`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `SESSION_SECRET` (see `.env.example`).
 6. Redeploy. Admin panel: `/adminpanel/`.
 
 ## Local dev
